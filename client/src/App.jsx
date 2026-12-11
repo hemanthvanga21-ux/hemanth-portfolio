@@ -388,25 +388,27 @@ function Contact() {
 
     setFormState({ status: 'loading', message: '' });
     try {
-      const response = await fetch('https://formsubmit.co/ajax/hemanthvanga21@gmail.com', {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          ...form,
-          _subject: 'New Portfolio Inquiry',
-          _captcha: 'false'
+          access_key: 'a0bb84fa-0a65-4ba1-837c-9570ab672dc0',
+          name: form.name,
+          email: form.email,
+          subject: form.subject,
+          message: form.message
         })
       });
       const result = await response.json();
-      if (!response.ok || result.success === false || result.success === 'false') {
-        throw new Error(result.message || 'Unable to send your message right now.');
+      if (result.success === true) {
+        setFormState({ status: 'success', message: 'Message sent! I’ll get back to you soon.' });
+        setForm({ name: '', email: '', subject: '', message: '' });
+        setErrors({});
+      } else {
+        setFormState({ status: 'error', message: result.message || 'Unable to send your message right now.' });
       }
-
-      setFormState({ status: 'success', message: 'Message sent! I’ll get back to you soon.' });
-      setForm({ name: '', email: '', subject: '', message: '' });
-      setErrors({});
     } catch (error) {
-      setFormState({ status: 'error', message: error.message || 'Something went wrong. Please email me directly.' });
+      setFormState({ status: 'error', message: error instanceof Error ? error.message : 'Something went wrong. Please email me directly.' });
     }
   }
 
